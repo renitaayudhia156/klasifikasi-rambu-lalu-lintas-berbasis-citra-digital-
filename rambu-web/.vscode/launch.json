@@ -1,0 +1,1 @@
+{"version":"0.2.0","configurations":[{"name":"Flask","type":"debugpy","request":"launch","module":"flask","args":["run","--port","7860"],"jinja":true}]}

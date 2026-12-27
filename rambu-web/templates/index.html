@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenali Rambu</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+<header>
+  <a class="merek" href="#periksa">Kenali Rambu</a>
+  <nav><a href="#ringkasan">Ringkasan</a><a href="#periksa">Periksa</a><a href="#banding">Perbandingan</a><a href="#lanjutan">Uji lanjutan</a><a href="#katalog">Daftar rambu</a><a href="#tentang">Tentang</a></nav>
+</header>
+<main>
+<section id="periksa">
+  <div class="papan"><h1>Rambu apa yang Anda lihat?</h1><p>Unggah atau potret sebuah rambu, lalu lihat namanya dan bagian gambar yang menentukan jawaban.</p></div>
+  <div class="kerja">
+    <div>
+      <label id="jatuh">Seret gambar ke sini atau ketuk untuk memilih
+        <input type="file" id="berkas" accept="image/*"></label>
+      <label class="tombol garis">Buka kamera<input type="file" id="kamera" accept="image/*" capture="environment"></label>
+    </div>
+    <div>
+      <canvas id="kanvas" width="288" height="288" aria-label="Pratinjau gambar"></canvas>
+      <label>Perbesar ke tengah <input type="range" id="zum" min="1" max="3" step="0.1" value="1"></label>
+      <label>Batas keyakinan <output id="nilaiBatas">70%</output><input type="range" id="batas" min="0" max="100" value="70"></label>
+      <button class="tombol" id="kirim" disabled>Periksa rambu</button>
+    </div>
+  </div>
+  <p id="pesan" role="status"></p>
+  <div id="hasil" class="dua"></div>
+  <h2>Riwayat pemeriksaan</h2>
+  <ul id="riwayat"></ul>
+  <button class="tombol garis" id="hapus">Hapus riwayat</button>
+  <button class="tombol garis" onclick="print()">Cetak halaman</button>
+</section>
+
+<section id="ringkasan">
+  <h2>Ringkasan proyek</h2>
+  <p>Aplikasi ini mengenali rambu lalu lintas dari citra digital memakai CNN dan MobileNetV2, lalu menunjukkan bagian gambar yang memengaruhi jawaban dengan Grad-CAM.</p>
+  <div class="dua">
+    <article><h3>Data</h3><p>GTSRB, {{ nama|length }} kelas rambu. Data latih dibatasi 500 citra per kelas dan dibagi per track. Data uji memakai set uji resmi.</p></article>
+    <article><h3>Model</h3><p>CNN yang dilatih dari awal, MobileNetV2 dengan transfer learning, dan gabungan rata-rata keduanya.</p></article>
+    <article><h3>Alur</h3><p>Gambar diubah ke 96 x 96 piksel, diperiksa kedua model, lalu ditampilkan hasil dan peta Grad-CAM.</p></article>
+  </div>
+  <h2>Performa model pada data uji</h2>
+  {% if tabel %}
+  {% set terbaik = tabel|sort(attribute='F1 (macro)')|last %}
+  <p>F1 macro tertinggi: <strong>{{ terbaik['Model'] }}</strong> ({{ '%.2f'|format(terbaik['F1 (macro)']|float * 100) }}%).</p>
+  <div class="dua">
+    {% for b in tabel %}
+    <article><h3>{{ b['Model'] }}</h3>
+      {% for m in ['Accuracy', 'Precision', 'Recall', 'F1 (macro)'] %}
+      <div>{{ m }}: {{ '%.2f'|format(b[m]|float * 100) }}%<meter value="{{ b[m] }}"></meter></div>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+  <p><a href="#banding">Lihat tabel lengkap dan grafik</a></p>
+  {% else %}
+  <p>Performa belum tersedia. Salin hasil/perbandingan.csv dari Colab, lalu muat ulang halaman.</p>
+  {% endif %}
+</section>
+
+<section id="banding">
+  <h2>Perbandingan CNN dan MobileNetV2</h2>
+  {% if tabel %}
+  <div class="geser"><table><tr>{% for k in tabel[0] %}<th>{{ k }}</th>{% endfor %}</tr>
+  {% for b in tabel %}<tr>{% for v in b.values() %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</table></div>
+  {% else %}<p>Salin folder hasil dari Colab untuk menampilkan tabel dan grafik.</p>{% endif %}
+  <div class="dua">{% for g in grafik %}<figure><a href="/hasil/{{ g }}"><img src="/hasil/{{ g }}" alt="Grafik {{ g }}" loading="lazy"></a><figcaption>{{ g[:-4].replace('_',' ') }}</figcaption></figure>{% endfor %}</div>
+</section>
+
+<section id="lanjutan">
+  <h2>Periksa banyak gambar</h2>
+  <input type="file" id="banyak" accept="image/*" multiple style="position:static;opacity:1;width:auto;height:auto" aria-label="Pilih sampai 30 gambar">
+  <div class="geser"><table id="tabelBanyak"></table></div>
+  <button class="tombol garis" id="unduh" hidden>Unduh CSV</button>
+  <h2>Uji ketahanan</h2>
+  <p>Pilih satu gambar untuk melihat apakah jawaban berubah saat kondisinya diganggu.</p>
+  <input type="file" id="tahan" accept="image/*" style="position:static;opacity:1;width:auto;height:auto" aria-label="Pilih gambar uji">
+  <div class="geser"><table id="tabelTahan"></table></div>
+  <p id="info" role="status"></p>
+</section>
+
+<section id="katalog">
+  <h2>Daftar 43 rambu yang dikenali</h2>
+  <input type="search" id="cari" placeholder="Cari rambu, misalnya stop" aria-label="Cari rambu">
+  <ol start="0">{% for n in nama %}<li>{{ n }}</li>{% endfor %}</ol>
+</section>
+
+<section id="tentang">
+  <h2>Tentang proyek</h2>
+  <p>Implementasi CNN dan MobileNetV2 untuk klasifikasi rambu lalu lintas berbasis citra digital dengan visualisasi Grad-CAM.</p>
+  <p>Data: <a href="https://www.kaggle.com/datasets/meowmeowmeowmeowmeow/gtsrb-german-traffic-sign">GTSRB (rambu lalu lintas Jerman)</a>.</p>
+  <p>Warna merah pada peta Grad-CAM menandai bagian yang paling berpengaruh. Gambar yang bukan rambu tetap akan diberi salah satu dari 43 nama.</p>
+</section>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
