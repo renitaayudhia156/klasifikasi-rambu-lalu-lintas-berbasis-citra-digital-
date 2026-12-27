@@ -35,4 +35,4 @@ Alternatif dengan PDM:
 **Analisis:** (tulis dengan kata-katamu sendiri: model terbaik, penyebabnya, kelas yang sering tertukar)
 
 ## Live Demo
-(isi link Streamlit)
+[(isi link Streamlit)](https://renitaayudhia156uap.streamlit.app/)
