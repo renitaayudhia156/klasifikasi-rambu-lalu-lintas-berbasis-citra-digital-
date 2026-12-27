@@ -32,7 +32,23 @@ Alternatif dengan PDM:
 ![Kurva MobileNetV2](hasil/kurva_MobileNetV2.png)
 ![Grad-CAM](hasil/gradcam.png)
 
-**Analisis:** (tulis dengan kata-katamu sendiri: model terbaik, penyebabnya, kelas yang sering tertukar)
+**Analisis:** 
+
+**Model terbaik.** CNN lebih unggul daripada MobileNetV2 di semua metrik pada data uji, dengan accuracy 85,25% berbanding 70,29% dan F1 macro 80,76% berbanding 62,68%. CNN juga jauh lebih ringan (247 ribu parameter, 3 MB) dibanding MobileNetV2 (2,3 juta parameter, 22,4 MB), sehingga lebih cocok untuk deployment.
+
+**Kurva training.** Pada CNN, akurasi validasi sempat naik turun, tetapi secara umum terus meningkat hingga sekitar 81% dan jaraknya dengan akurasi latih mengecil. Ini menunjukkan CNN masih mungkin membaik jika epoch ditambah. Pada MobileNetV2, akurasi latih mencapai sekitar 92% sedangkan validasi hanya sekitar 71%, yang menandakan overfitting.
+
+**Kemungkinan penyebab.** Input 96×96 lebih kecil daripada ukuran yang umum untuk bobot ImageNet, hanya 30 layer terakhir yang di-fine-tune, dan fitur dari foto umum belum tentu cocok untuk rambu yang kecil dan buram. Dugaan ini belum diuji lewat eksperimen terpisah.
+
+**Kelas yang sering tertukar (CNN).**
+- "Awas salju/es" sering diprediksi sebagai "Prioritas di persimpangan".
+- "Lurus atau kiri" sering diprediksi sebagai "Wajib lurus".
+- "Penyempitan jalan kanan" sering diprediksi sebagai "Hati-hati" atau "Tikungan ganda".
+- "Akhir larangan menyalip" sering tertukar dengan "Akhir larangan menyalip truk".
+
+Rambu-rambu tersebut memiliki bentuk dan warna yang mirip, dengan perbedaan hanya pada simbol kecil di tengah yang sulit terlihat pada gambar beresolusi rendah.
+
+**Pengembangan selanjutnya.** Menambah epoch CNN, memperbesar resolusi input, menambah augmentasi, dan melakukan fine-tuning lebih banyak layer MobileNetV2.
 
 ## Live Demo
-[(isi link Streamlit)](https://renitaayudhia156uap.streamlit.app/)
+https://renitaayudhia156uap.streamlit.app/
